@@ -23,17 +23,24 @@
       border-radius: 18px;
       padding: 22px;
     }
-    select, button {
+    button {
       width: 100%;
       padding: 13px;
       border-radius: 12px;
       font-size: 15px;
       font-weight: 700;
       margin-top: 10px;
+      border: 0;
+      cursor: pointer;
     }
-    select { background: #0f1722; color: #f8fafc; border: 1px solid #334155; }
-    .gen { background: #facc15; color: #111827; border: 0; cursor: pointer; }
-    .copy { background: #22c55e; color: #052e16; border: 0; cursor: pointer; }
+    .gen { background: #facc15; color: #111827; }
+    .copy { background: #22c55e; color: #052e16; }
+    .info {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
     .out {
       margin-top: 12px;
       padding: 12px;
@@ -48,12 +55,14 @@
 <body>
   <div class="box">
     <h1 style="margin:0;font-size:22px;">💎 Gerador — Diamante Motoboy</h1>
-    <label for="premio" style="display:block;margin-top:14px;font-size:13px;color:#94a3b8;">Prêmio do link</label>
-    <select id="premio">
-      <option value="corrida">Corrida grátis (Cupom DIAMANTE-FREE)</option>
-      <option value="desconto">50% de desconto (Cupom DIAMANTE-50)</option>
-    </select>
-    <button class="gen" id="gerarBtn" type="button">Gerar link de uso único</button>
+    <div class="info">
+      Sorteio automático de uso único:<br>
+      • Corrida grátis<br>
+      • R$ 3 de desconto<br>
+      • R$ 2 de desconto<br>
+      • Não foi dessa vez
+    </div>
+    <button class="gen" id="gerarBtn" type="button">Sortear e gerar link único</button>
     <div class="out" id="saida">Nenhum link gerado ainda.</div>
     <button class="copy" id="copiarBtn" type="button">Copiar link</button>
   </div>
@@ -72,28 +81,51 @@
       return `DM-${a}-${b}`;
     }
 
+    // Ajuste as chances (peso) se quiser:
+    // Total = 100 (10% Corrida grátis, 20% R$ 3, 25% R$ 2, 45% Não foi dessa vez)
+    function sortearPremio() {
+      const n = Math.random() * 100;
+      if (n < 10) {
+        return {
+          prize_emoji: "💎",
+          prize_title: "Corrida grátis",
+          prize_desc: "Válido para atendimento Diamante Motoboy em Taquaritinga - SP.",
+          coupon_code: "DIAMANTE-FREE"
+        };
+      }
+      if (n < 30) {
+        return {
+          prize_emoji: "🏷️",
+          prize_title: "R$ 3 de desconto",
+          prize_desc: "Desconto de R$ 3 na sua próxima corrida com o Diamante Motoboy.",
+          coupon_code: "DIAMANTE-3"
+        };
+      }
+      if (n < 55) {
+        return {
+          prize_emoji: "🎟️",
+          prize_title: "R$ 2 de desconto",
+          prize_desc: "Desconto de R$ 2 na sua próxima corrida com o Diamante Motoboy.",
+          coupon_code: "DIAMANTE-2"
+        };
+      }
+      return {
+        prize_emoji: "😔",
+        prize_title: "Não foi dessa vez",
+        prize_desc: "Que pena! Na próxima corrida você pode tentar novamente.",
+        coupon_code: "SEM-PREMIO"
+      };
+    }
+
     document.getElementById("gerarBtn").addEventListener("click", async () => {
-      const tipo = document.getElementById("premio").value;
       const token = gerarToken();
-      const payload = tipo === "desconto"
-        ? {
-            token,
-            status: "disponivel",
-            revealed: false,
-            prize_emoji: "🏷️",
-            prize_title: "50% de desconto",
-            prize_desc: "Válido para sua próxima corrida com o Diamante Motoboy.",
-            coupon_code: "DIAMANTE-50"
-          }
-        : {
-            token,
-            status: "disponivel",
-            revealed: false,
-            prize_emoji: "💎",
-            prize_title: "Corrida grátis",
-            prize_desc: "Válido para atendimento Diamante Motoboy em Taquaritinga - SP.",
-            coupon_code: "DIAMANTE-FREE"
-          };
+      const sorteado = sortearPremio();
+      const payload = {
+        token,
+        status: "disponivel",
+        revealed: false,
+        ...sorteado
+      };
 
       saida.textContent = "Salvando no Supabase...";
       const res = await fetch(`${SUPABASE_URL}/rest/v1/diamante_tokens`, {
@@ -114,7 +146,7 @@
       }
 
       ultimoLink = `${BASE_URL}?token=${encodeURIComponent(token)}`;
-      saida.textContent = ultimoLink;
+      saida.textContent = `Sorteado: ${sorteado.prize_title}\n${ultimoLink}`;
     });
 
     document.getElementById("copiarBtn").addEventListener("click", async () => {
