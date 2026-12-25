@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diamante Motoboy e Mototáxi | Cartão Digital</title>
+  <title>Diamante Motoboy e Mototáxi | Raspadinha</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -27,74 +27,39 @@
       justify-content: center;
       padding: 18px;
     }
-    .wrap { width: 100%; max-width: 420px; }
-    .top-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: rgba(255,255,255,0.05);
-      padding: 6px;
-      border-radius: 14px;
-      margin-bottom: 12px;
-    }
-    .tab-btn {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 700;
-      padding: 10px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    .tab-btn.active { background: var(--gold); color: #111; }
     .card {
-      background: linear-gradient(160deg, var(--card), var(--card-2));
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 22px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    .view { display: none; }
-    .view.active { display: block; }
     .badge {
       display: inline-block;
       font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--gold);
-      background: rgba(245,185,66,0.14);
-      padding: 5px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-    h1, h2 { font-size: 21px; margin-bottom: 6px; }
-    .sub { color: var(--muted); font-size: 14px; line-height: 1.45; margin-bottom: 16px; }
-    .actions { display: grid; gap: 10px; margin-top: 14px; }
-    .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      border: 0;
-      border-radius: 12px;
-      padding: 13px 14px;
       font-weight: 700;
-      font-size: 15px;
-      cursor: pointer;
+      color: var(--gold);
+      background: rgba(245, 185, 66, 0.12);
+      border: 1px solid rgba(245, 185, 66, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
-    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: #111; }
-    .btn-green { background: var(--green); color: #07130b; }
-    .btn-sec { background: rgba(255,255,255,0.08); color: var(--text); }
-    .scratch-stage {
+    h1 { font-size: 22px; margin-bottom: 4px; }
+    .sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .stage {
       position: relative;
-      height: 190px;
+      width: 100%;
+      height: 210px;
       border-radius: 16px;
       overflow: hidden;
-      background: #0d121a;
+      background: var(--card-2);
       border: 1px solid var(--border);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
-    .prize-layer {
+    .prize {
       position: absolute;
       inset: 0;
       display: flex;
@@ -102,222 +67,219 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 16px;
-      gap: 6px;
+      padding: 18px;
     }
-    .prize-emoji { font-size: 32px; }
-    .prize-title { font-size: 20px; font-weight: 800; }
-    .prize-desc { font-size: 13px; color: var(--muted); }
-    .prize-code {
-      margin-top: 4px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(245,185,66,0.16);
-      color: var(--gold);
-      font-weight: 800;
-      font-size: 13px;
+    .prize-emoji { font-size: 42px; margin-bottom: 8px; }
+    .prize-title { font-size: 21px; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
+    .prize-desc { font-size: 13px; color: var(--muted); max-width: 290px; }
+    .code-pill {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px 10px;
+      border-radius: 8px;
       display: none;
     }
-    canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-    .bar { height: 7px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
-    .fill { height: 100%; width: 0%; background: var(--gold); transition: width 0.15s; }
-    .status { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 12px; }
-    .foot { margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; }
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 12px;
+      min-height: 18px;
+    }
+    .btn {
+      width: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--green);
+      color: #07130b;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 14px;
+      border-radius: 12px;
+    }
+    .footer {
+      margin-top: 14px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top-tabs">
-      <button class="tab-btn active" id="tabFront" onclick="showTab('front')">Cartão</button>
-      <button class="tab-btn" id="tabBack" onclick="showTab('back')">Raspadinha</button>
+  <div class="card">
+    <div class="badge">TAQUARITINGA • SP</div>
+    <h1>Diamante Motoboy</h1>
+    <p class="sub">Raspe o cartão digital para ver seu benefício da corrida.</p>
+
+    <div class="stage">
+      <div class="prize">
+        <div class="prize-emoji" id="prizeEmoji">💎</div>
+        <div class="prize-title" id="prizeTitle">Carregando...</div>
+        <div class="prize-desc" id="prizeDesc"></div>
+        <div class="code-pill" id="codePill"></div>
+      </div>
+      <canvas id="scratchCanvas"></canvas>
     </div>
 
-    <div class="card">
-      <div class="view active" id="viewFront">
-        <span class="badge">Taquaritinga • SP</span>
-        <h1>Diamante Motoboy e Mototáxi</h1>
-        <p class="sub">Corridas a partir de R$ 10,00 e entregas MEI rápidas. 1 chance por aparelho na raspadinha.</p>
-        <div class="actions">
-          <a class="btn btn-green" href="https://wa.me/5516997075750?text=Ol%C3%A1%20Diamante%20Motoboy%2C%20quero%20chamar%20uma%20corrida%20ou%20entrega." target="_blank" rel="noopener">Chamar no WhatsApp</a>
-          <button class="btn btn-gold" onclick="showTab('back')">Ir para a Raspadinha</button>
-          <button class="btn btn-sec" onclick="shareLink()">Compartilhar Cartão</button>
-        </div>
-        <div class="foot">WhatsApp: (16) 99707-5750 • 1 resgate por cliente</div>
-      </div>
-
-      <div class="view" id="viewBack">
-        <span class="badge">Promoção Limitada</span>
-        <h2>Raspe 1 Vez</h2>
-        <p class="sub">Passe o dedo para revelar seu cupom (máximo R$ 3,00 OFF).</p>
-        <div class="scratch-stage">
-          <div class="prize-layer">
-            <div class="prize-emoji" id="prizeEmoji">🎟️</div>
-            <div class="prize-title" id="prizeTitle">Carregando...</div>
-            <div class="prize-desc" id="prizeDesc"></div>
-            <div class="prize-code" id="prizeCode"></div>
-          </div>
-          <canvas id="scratchCanvas" width="380" height="190"></canvas>
-        </div>
-        <div class="bar"><div class="fill" id="progressFill"></div></div>
-        <div class="status" id="statusText">Raspe para revelar</div>
-        <div class="actions">
-          <a class="btn btn-green" id="claimBtn" style="display:none;" target="_blank" rel="noopener">Resgatar no WhatsApp</a>
-          <button class="btn btn-sec" onclick="showTab('front')">Voltar ao Cartão</button>
-        </div>
-        <div class="foot">Regra: 1 resgate por telefone/cliente em Taquaritinga.</div>
-      </div>
-    </div>
+    <div class="status" id="statusText">Arraste o dedo para raspar</div>
+    <a class="btn" id="claimBtn" target="_blank" rel="noopener">Resgatar no WhatsApp</a>
+    <div class="footer">WhatsApp (16) 99707-5750 • 1 raspada por link</div>
   </div>
 
   <script>
-    const WHATSAPP_NUMBER = "5516997075750";
-    const STORAGE_KEY = "diamante_motoboy_once_v1";
+    (function () {
+      const WHATSAPP = "5516997075750";
+      const params = new URLSearchParams(window.location.search);
+      const token = (params.get("c") || "").trim();
+      const canvas = document.getElementById("scratchCanvas");
+      const ctx = canvas.getContext("2d");
+      const prizeEmoji = document.getElementById("prizeEmoji");
+      const prizeTitle = document.getElementById("prizeTitle");
+      const prizeDesc = document.getElementById("prizeDesc");
+      const codePill = document.getElementById("codePill");
+      const statusText = document.getElementById("statusText");
+      const claimBtn = document.getElementById("claimBtn");
 
-    // Soma = 1.00
-    const CHANCE_SEM_PREMIO = 0.65; // 65% Não foi dessa vez
-    const CHANCE_OFF_150    = 0.17; // 17% R$ 1,50 OFF
-    const CHANCE_OFF_200    = 0.10; // 10% R$ 2,00 OFF
-    const CHANCE_OFF_300    = 0.05; // 5%  R$ 3,00 OFF
-    const CHANCE_GRATIS     = 0.03; // 3%  Corrida grátis (raio local)
-
-    const canvas = document.getElementById("scratchCanvas");
-    const ctx = canvas.getContext("2d");
-    const progressFill = document.getElementById("progressFill");
-    const statusText = document.getElementById("statusText");
-    const claimBtn = document.getElementById("claimBtn");
-
-    let drawing = false;
-    let revealed = false;
-    let currentPrize = null;
-
-    function showTab(tab) {
-      const isBack = tab === "back";
-      document.getElementById("tabFront").classList.toggle("active", !isBack);
-      document.getElementById("tabBack").classList.toggle("active", isBack);
-      document.getElementById("viewFront").classList.toggle("active", !isBack);
-      document.getElementById("viewBack").classList.toggle("active", isBack);
-    }
-
-    function shareLink() {
-      const url = window.location.href;
-      if (navigator.share) {
-        navigator.share({ title: "Diamante Motoboy", url }).catch(() => {});
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => alert("Link copiado!"));
-      }
-    }
-
-    function randomCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "DIAMANTE-";
-      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      return code;
-    }
-
-    function drawPrize() {
-      const r = Math.random();
-      const f1 = CHANCE_SEM_PREMIO;
-      const f2 = f1 + CHANCE_OFF_150;
-      const f3 = f2 + CHANCE_OFF_200;
-      const f4 = f3 + CHANCE_OFF_300;
-
-      if (r < f1) return { win: false, emoji: "🎟️", title: "Não foi dessa vez!", desc: "1 chance por aparelho.", code: null };
-      if (r < f2) return { win: true,  emoji: "⚡", title: "R$ 1,50 OFF", desc: "Corrida de R$ 10 sai por R$ 8,50.", code: randomCode() };
-      if (r < f3) return { win: true,  emoji: "💎", title: "R$ 2,00 OFF", desc: "Corrida de R$ 10 sai por R$ 8,00.", code: randomCode() };
-      if (r < f4) return { win: true,  emoji: "🔥", title: "R$ 3,00 OFF", desc: "Desconto máximo da promo.", code: randomCode() };
-      return { win: true, emoji: "🏆", title: "Corrida grátis", desc: "Raio local em Taquaritinga.", code: randomCode() };
-    }
-
-    function renderPrize(prize) {
-      document.getElementById("prizeEmoji").textContent = prize.emoji;
-      document.getElementById("prizeTitle").textContent = prize.title;
-      document.getElementById("prizeDesc").textContent = prize.desc;
-      const codeEl = document.getElementById("prizeCode");
-
-      if (!prize.win) {
-        codeEl.textContent = "Chance utilizada neste aparelho";
-        codeEl.style.display = "inline-flex";
-        claimBtn.style.display = "none";
-        claimBtn.removeAttribute("href");
+      if (!token) {
+        canvas.style.display = "none";
+        prizeEmoji.textContent = "🔒";
+        prizeTitle.textContent = "Link inválido ou expirado";
+        prizeDesc.textContent = "Peça um novo link para a Diamante Motoboy após sua corrida.";
+        statusText.textContent = "Acesso permitido apenas com link ?c=TOKEN";
         return;
       }
 
-      codeEl.textContent = `Código: ${prize.code}`;
-      codeEl.style.display = "inline-flex";
-      const msg = encodeURIComponent(
-        `Olá Diamante Motoboy! Raspei o cartão digital e ganhei: ${prize.title}. Código: ${prize.code} (1 resgate por cliente).`
-      );
-      claimBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
-      if (revealed) claimBtn.style.display = "flex";
-    }
+      const storageKey = `diamante_raspadinha_${token}`;
 
-    function paintCover() {
-      ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "#c98a12";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#111";
-      ctx.font = "bold 18px system-ui";
-      ctx.textAlign = "center";
-      ctx.fillText("RASPE AQUI (1 CHANCE)", canvas.width / 2, canvas.height / 2 + 6);
-    }
-
-    function getPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      const src = e.touches ? e.touches[0] : e;
-      return {
-        x: (src.clientX - rect.left) * (canvas.width / rect.width),
-        y: (src.clientY - rect.top) * (canvas.height / rect.height)
-      };
-    }
-
-    function scratchAt(e) {
-      if (!drawing || revealed) return;
-      const p = getPos(e);
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 24, 0, Math.PI * 2);
-      ctx.fill();
-      checkProgress();
-    }
-
-    function checkProgress() {
-      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      let cleared = 0;
-      for (let i = 3; i < data.length; i += 16) {
-        if (data[i] === 0) cleared++;
+      function sortearPremio() {
+        const r = Math.random() * 100;
+        if (r < 65) {
+          return { won: false, emoji: "🏍️", title: "Não foi dessa vez", desc: "Obrigado pela corrida! Peça um novo link na próxima entrega." };
+        }
+        if (r < 81) {
+          return { won: true, emoji: "🎟️", title: "R$ 1,50 de desconto", desc: "Válido na próxima corrida com a Diamante Motoboy." };
+        }
+        if (r < 97) {
+          return { won: true, emoji: "🎟️", title: "R$ 3,00 de desconto", desc: "Válido na próxima corrida com a Diamante Motoboy." };
+        }
+        return { won: true, emoji: "🏆", title: "Corrida Grátis!", desc: "Prêmio especial da Diamante Motoboy em Taquaritinga." };
       }
-      const total = data.length / 16;
-      const pct = Math.min(100, Math.round((cleared / total) * 100));
-      progressFill.style.width = `${pct}%`;
-      if (pct >= 55 && !revealed) {
-        revealed = true;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        progressFill.style.width = "100%";
-        statusText.textContent = "Resultado bloqueado neste aparelho";
-        if (currentPrize.win) claimBtn.style.display = "flex";
-      }
-    }
 
-    canvas.addEventListener("pointerdown", (e) => { drawing = true; scratchAt(e); });
-    window.addEventListener("pointerup", () => { drawing = false; });
-    canvas.addEventListener("pointermove", scratchAt);
-
-    (function init() {
-      let saved = null;
-      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (_) {}
-      if (saved) {
-        currentPrize = saved;
-        revealed = true;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        progressFill.style.width = "100%";
-        statusText.textContent = "Cartão já utilizado neste aparelho";
-        renderPrize(currentPrize);
-        return;
+      function lerEstado() {
+        try {
+          const raw = localStorage.getItem(storageKey);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
       }
-      currentPrize = drawPrize();
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentPrize)); } catch (_) {}
-      renderPrize(currentPrize);
-      paintCover();
+
+      function salvarEstado(data) {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(data));
+        } catch (_) {}
+      }
+
+      let state = lerEstado();
+      if (!state) {
+        const premio = sortearPremio();
+        const cupom = `DIAMANTE-${token.slice(-4).toUpperCase()}`;
+        state = { premio, cupom, revealed: false };
+        salvarEstado(state);
+      }
+
+      prizeEmoji.textContent = state.premio.emoji;
+      prizeTitle.textContent = state.premio.title;
+      prizeDesc.textContent = state.premio.desc;
+
+      function mostrarResgate() {
+        state.revealed = true;
+        salvarEstado(state);
+        canvas.style.display = "none";
+        if (state.premio.won) {
+          codePill.textContent = `Código: ${state.cupom}`;
+          codePill.style.display = "inline-block";
+          statusText.textContent = "Prêmio liberado! Envie o código no WhatsApp.";
+          const texto = encodeURIComponent(
+            `Olá Diamante Motoboy! Raspei o link ${token} e ganhei: ${state.premio.title}. Código: ${state.cupom}`
+          );
+          claimBtn.href = `https://wa.me/${WHATSAPP}?text=${texto}`;
+          claimBtn.style.display = "flex";
+        } else {
+          statusText.textContent = "Cartão já utilizado neste link.";
+        }
+      }
+
+      function desenharCobertura() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+        grad.addColorStop(0, "#f5b942");
+        grad.addColorStop(1, "#c98a12");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, rect.width, rect.height);
+
+        ctx.fillStyle = "#141923";
+        ctx.font = "800 18px system-ui, -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("RASPE AQUI", rect.width / 2, rect.height / 2 - 6);
+        ctx.font = "600 12px system-ui, -apple-system, sans-serif";
+        ctx.fillText("Diamante Motoboy", rect.width / 2, rect.height / 2 + 18);
+      }
+
+      if (state.revealed) {
+        mostrarResgate();
+      } else {
+        desenharCobertura();
+      }
+
+      let drawing = false;
+      function scratchAt(e) {
+        if (!drawing || state.revealed) return;
+        const rect = canvas.getBoundingClientRect();
+        const point = e.touches ? e.touches[0] : e;
+        const x = point.clientX - rect.left;
+        const y = point.clientY - rect.top;
+
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let transparent = 0;
+        for (let i = 3; i < pixels.length; i += 16) {
+          if (pixels[i] === 0) transparent++;
+        }
+        const total = pixels.length / 16;
+        if (transparent / total > 0.52) {
+          mostrarResgate();
+        }
+      }
+
+      canvas.addEventListener("pointerdown", (e) => { drawing = true; scratchAt(e); });
+      window.addEventListener("pointerup", () => { drawing = false; });
+      canvas.addEventListener("pointermove", scratchAt);
+      canvas.addEventListener("touchstart", (e) => { e.preventDefault(); drawing = true; scratchAt(e); }, { passive: false });
+      canvas.addEventListener("touchmove", (e) => { e.preventDefault(); scratchAt(e); }, { passive: false });
+      window.addEventListener("touchend", () => { drawing = false; });
     })();
   </script>
 </body>
