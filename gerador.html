@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diamante Motoboy — Raspadinha</title>
+  <title>Gerador de Raspadinha | Diamante Motoboy</title>
   <style>
-    * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -16,259 +15,142 @@
       background: #0b0e14;
       color: #f3f4f6;
     }
-    .card {
+    .box {
       width: 100%;
       max-width: 420px;
       background: #141923;
       border: 1px solid #283244;
       border-radius: 18px;
       padding: 22px;
-      text-align: center;
     }
-    .phone { color: #60a5fa; text-decoration: none; font-weight: 600; }
-    .stage {
-      position: relative;
-      margin-top: 18px;
-      min-height: 230px;
-      border-radius: 14px;
-      border: 1px solid #d4af37;
-      background: #101722;
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
-    .prize-emoji { font-size: 42px; margin-bottom: 8px; }
-    .prize-title { font-size: 22px; font-weight: 800; color: #facc15; }
-    .prize-desc { margin-top: 8px; color: #cbd5e1; font-size: 14px; line-height: 1.45; }
-    .coupon {
-      margin-top: 12px;
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: #1e293b;
-      border: 1px solid #475569;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-    canvas {
-      position: absolute;
-      inset: 0;
+    button {
       width: 100%;
-      height: 100%;
-      touch-action: none;
-    }
-    .hint { margin-top: 12px; font-size: 13px; color: #94a3b8; }
-    .btn {
-      display: inline-block;
-      margin-top: 14px;
-      padding: 12px 16px;
+      padding: 13px;
       border-radius: 12px;
-      background: #22c55e;
-      color: #052e16;
-      font-weight: 800;
-      text-decoration: none;
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 10px;
+      border: 0;
+      cursor: pointer;
     }
-    .hidden { display: none; }
+    .gen { background: #facc15; color: #111827; }
+    .copy { background: #22c55e; color: #052e16; }
+    .info {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .out {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px dashed #64748b;
+      word-break: break-all;
+      font-size: 13px;
+      color: #e2e8f0;
+      white-space: pre-line;
+    }
   </style>
 </head>
 <body>
-  <main class="card">
-    <h1 style="margin:0;font-size:22px;">💎 Diamante Motoboy</h1>
-    <div style="margin-top:4px;font-size:14px;color:#cbd5e1;">
-      Taquaritinga - SP • <a class="phone" href="tel:16997075750">(16) 99707-5750</a>
+  <div class="box">
+    <h1 style="margin:0;font-size:22px;">💎 Gerador — Diamante Motoboy</h1>
+    <div class="info">
+      Link surpresa de uso único.<br>
+      (O resultado fica em segredo até o cliente abrir.)
     </div>
-
-    <section class="stage" id="stage">
-      <div id="prizeBox">
-        <div class="prize-emoji" id="emoji">⏳</div>
-        <div class="prize-title" id="title">Validando...</div>
-        <div class="prize-desc" id="desc">Conferindo seu link.</div>
-        <div class="coupon hidden" id="coupon"></div>
-        <a class="btn hidden" id="waBtn" target="_blank" rel="noopener">Resgatar no WhatsApp</a>
-      </div>
-      <canvas id="scratch" class="hidden"></canvas>
-    </section>
-
-    <div class="hint" id="hint"></div>
-  </main>
+    <button class="gen" id="gerarBtn" type="button">Gerar link surpresa único</button>
+    <div class="out" id="saida">Nenhum link gerado ainda.</div>
+    <button class="copy" id="copiarBtn" type="button">Copiar link</button>
+  </div>
 
   <script>
     const SUPABASE_URL = "https://aafrmssldcwutbckupjb.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_zg1Mdb-KVGChYIZdysSkyQ_LEuAQ0pm";
-    const WHATSAPP_NUMBER = "5516997075750";
+    const BASE_URL = "https://brunobrunateixeira1-ops.github.io/diamante-motoboy/";
 
-    const params = new URLSearchParams(location.search);
-    const token = (params.get("token") || "").trim();
+    const saida = document.getElementById("saida");
+    let ultimoLink = "";
 
-    const emojiEl = document.getElementById("emoji");
-    const titleEl = document.getElementById("title");
-    const descEl = document.getElementById("desc");
-    const couponEl = document.getElementById("coupon");
-    const waBtn = document.getElementById("waBtn");
-    const hintEl = document.getElementById("hint");
-    const canvas = document.getElementById("scratch");
-
-    function renderState({ emoji, title, desc, coupon, showWa, hint, allowScratch, payload }) {
-      emojiEl.textContent = emoji;
-      titleEl.textContent = title;
-      descEl.textContent = desc;
-      hintEl.textContent = hint || "";
-
-      if (coupon && coupon !== "SEM-PREMIO") {
-        couponEl.textContent = coupon;
-        couponEl.classList.remove("hidden");
-      } else {
-        couponEl.classList.add("hidden");
-      }
-
-      if (showWa && coupon !== "SEM-PREMIO") {
-        const msg = encodeURIComponent(
-          `Olá Diamante Motoboy! Quero resgatar meu prêmio da raspadinha: ${title}. Token: ${token} | Cupom: ${coupon || ""}`
-        );
-        waBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
-        waBtn.classList.remove("hidden");
-      } else {
-        waBtn.classList.add("hidden");
-      }
-
-      if (allowScratch) {
-        setupScratch(payload);
-      } else {
-        canvas.classList.add("hidden");
-      }
+    function gerarToken() {
+      const a = Math.random().toString(36).slice(2, 8).toUpperCase();
+      const b = Date.now().toString(36).toUpperCase();
+      return `DM-${a}-${b}`;
     }
 
-    function setupScratch(item) {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = Math.max(1, Math.floor(rect.width));
-      canvas.height = Math.max(1, Math.floor(rect.height));
-      canvas.classList.remove("hidden");
-
-      const ctx = canvas.getContext("2d");
-      ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 18px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("RASPE AQUI", canvas.width / 2, canvas.height / 2);
-
-      let drawing = false;
-      let revealed = false;
-
-      function scratchAt(clientX, clientY) {
-        if (revealed) return;
-        const r = canvas.getBoundingClientRect();
-        const x = clientX - r.left;
-        const y = clientY - r.top;
-        ctx.globalCompositeOperation = "destination-out";
-        ctx.beginPath();
-        ctx.arc(x, y, 26, 0, Math.PI * 2);
-        ctx.fill();
-
-        const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-        let transparent = 0;
-        for (let i = 3; i < img.length; i += 16) {
-          if (img[i] === 0) transparent++;
-        }
-        const total = img.length / 16;
-        if (transparent / total >= 0.40) {
-          revealed = true;
-          canvas.classList.add("hidden");
-          const ganhou = item.coupon_code && item.coupon_code !== "SEM-PREMIO";
-          renderState({
-            emoji: item.prize_emoji || "💎",
-            title: item.prize_title || "Resultado revelado",
-            desc: item.prize_desc || "",
-            coupon: item.coupon_code || "",
-            showWa: ganhou,
-            hint: "Este link já foi utilizado.",
-            allowScratch: false
-          });
-        }
+    // 3% Recarga grátis | 8% R$ 3 | 14% R$ 2 | 75% Não foi dessa vez
+    function sortearPremio() {
+      const n = Math.random() * 100;
+      if (n < 3) {
+        return {
+          prize_emoji: "📱",
+          prize_title: "Recarga grátis",
+          prize_desc: "Parabéns! Você ganhou uma recarga grátis do Diamante Motoboy.",
+          coupon_code: "RECARGA-GRATIS"
+        };
       }
-
-      canvas.addEventListener("pointerdown", (e) => { drawing = true; scratchAt(e.clientX, e.clientY); });
-      canvas.addEventListener("pointermove", (e) => { if (drawing) scratchAt(e.clientX, e.clientY); });
-      window.addEventListener("pointerup", () => { drawing = false; });
+      if (n < 11) {
+        return {
+          prize_emoji: "🏷️",
+          prize_title: "R$ 3 de desconto",
+          prize_desc: "Desconto de R$ 3 na sua próxima corrida com o Diamante Motoboy.",
+          coupon_code: "DIAMANTE-3"
+        };
+      }
+      if (n < 25) {
+        return {
+          prize_emoji: "🎟️",
+          prize_title: "R$ 2 de desconto",
+          prize_desc: "Desconto de R$ 2 na sua próxima corrida com o Diamante Motoboy.",
+          coupon_code: "DIAMANTE-2"
+        };
+      }
+      return {
+        prize_emoji: "😔",
+        prize_title: "Não foi dessa vez",
+        prize_desc: "Que pena! Na próxima corrida você pode tentar novamente.",
+        coupon_code: "SEM-PREMIO"
+      };
     }
 
-    async function init() {
-      if (!token) {
-        renderState({
-          emoji: "🔒",
-          title: "Link inválido",
-          desc: "Esse código não existe ou já expirou.",
-          hint: "Abra um link gerado pelo Diamante Motoboy.",
-          allowScratch: false
-        });
+    document.getElementById("gerarBtn").addEventListener("click", async () => {
+      const token = gerarToken();
+      const sorteado = sortearPremio();
+      const payload = {
+        token,
+        status: "disponivel",
+        revealed: false,
+        ...sorteado
+      };
+
+      saida.textContent = "Gerando link...";
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/diamante_tokens`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const txt = await res.text();
+        saida.textContent = `Erro ao salvar (${res.status}): ${txt}`;
         return;
       }
 
-      try {
-        // 1. Tenta consumir de forma atômica via RPC (trava na hora de ABRIR o link)
-        const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/consumir_token_diamante`, {
-          method: "POST",
-          cache: "no-store",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-          },
-          body: JSON.stringify({ p_token: token })
-        });
+      ultimoLink = `${BASE_URL}?token=${encodeURIComponent(token)}`;
+      saida.textContent = `Link surpresa pronto!\n${ultimoLink}`;
+    });
 
-        const rows = await rpcRes.json().catch(() => []);
-        const row = Array.isArray(rows) ? rows[0] : null;
-
-        if (!rpcRes.ok || !row) {
-          renderState({
-            emoji: "⚠️",
-            title: "Erro ao validar",
-            desc: "Não foi possível confirmar o link no servidor.",
-            hint: `HTTP ${rpcRes.status}`,
-            allowScratch: false
-          });
-          return;
-        }
-
-        if (!row.ok) {
-          renderState({
-            emoji: row.prize_emoji || "🎟️",
-            title: row.prize_title || "Link já utilizado",
-            desc: row.prize_desc || "Este cupom já foi aberto anteriormente.",
-            coupon: "",
-            showWa: false,
-            hint: "Peça um novo link para o Diamante Motoboy.",
-            allowScratch: false
-          });
-          return;
-        }
-
-        // Link estava disponível e AGORA já está marcado como 'usado' no banco
-        renderState({
-          emoji: row.prize_emoji || "💎",
-          title: row.prize_title || "Raspadinha",
-          desc: row.prize_desc || "Raspe para revelar seu resultado.",
-          coupon: row.coupon_code || "",
-          showWa: false,
-          hint: "Passe o dedo para raspar.",
-          allowScratch: true,
-          payload: row
-        });
-      } catch (err) {
-        renderState({
-          emoji: "⚠️",
-          title: "Erro de conexão",
-          desc: "Não foi possível validar o link agora.",
-          hint: String(err && err.message ? err.message : err),
-          allowScratch: false
-        });
-      }
-    }
-
-    init();
+    document.getElementById("copiarBtn").addEventListener("click", async () => {
+      if (!ultimoLink) return;
+      try { await navigator.clipboard.writeText(ultimoLink); } catch (_) {}
+      saida.textContent = `Copiado!\n${ultimoLink}`;
+    });
   </script>
 </body>
 </html>
