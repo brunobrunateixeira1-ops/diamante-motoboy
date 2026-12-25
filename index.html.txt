@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Diamante Motoboy | Cartão Digital & Raspadinha</title>
+  <meta name="description" content="Diamante Motoboy - Bruno Gabriel | Mototáxi e Entregas em Taquaritinga - SP. Raspe e concorra a uma corrida grátis!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #141923;
+      --card-2: #1b2230;
+      --gold: #f5b942;
+      --gold-dark: #c98a12;
+      --text: #f3f6fb;
+      --muted: #98a2b3;
+      --green: #22c55e;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1d2638 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px 36px;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 410px;
+    }
+
+    .top-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #111;
+      box-shadow: 0 4px 16px rgba(245, 185, 66, 0.25);
+    }
+
+    .card {
+      background: linear-gradient(160deg, var(--card-2), var(--card));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 170px;
+      height: 170px;
+      background: radial-gradient(circle, rgba(245, 185, 66, 0.16), transparent 70%);
+      pointer-events: none;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn .25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--gold);
+      background: rgba(245, 185, 66, 0.12);
+      border: 1px solid rgba(245, 185, 66, 0.28);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .logo-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: #111;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(245, 185, 66, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.4px;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .info-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 5px 0;
+    }
+
+    .info-row + .info-row {
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .info-label { color: var(--muted); }
+    .info-val { font-weight: 700; color: var(--text); }
+
+    .services {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: #e4e9f2;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform .12s ease, opacity .15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-wa {
+      background: linear-gradient(135deg, #25d366, #16a34a);
+      color: #fff;
+      margin-bottom: 9px;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.25);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 9px;
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.07);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #111;
+    }
+
+    /* Raspadinha */
+    .scratch-header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .scratch-header h2 {
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .scratch-header p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .scratch-stage {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(245, 185, 66, 0.45);
+      background: #0f141d;
+      margin-bottom: 12px;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .prize-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      background: radial-gradient(circle, rgba(245, 185, 66, 0.14), rgba(15, 20, 29, 0.98));
+    }
+
+    .prize-emoji { font-size: 36px; margin-bottom: 6px; }
+    .prize-title { font-size: 20px; font-weight: 900; color: var(--gold); margin-bottom: 4px; }
+    .prize-desc { font-size: 13px; color: var(--text); margin-bottom: 8px; }
+    .prize-code {
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.08);
+      border: 1px dashed var(--gold);
+      color: #fff;
+    }
+
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), #ffe08a);
+      transition: width .12s linear;
+    }
+
+    .status-text {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .rules {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+      margin-top: 12px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="wrapper">
+    <div class="top-tabs">
+      <button class="tab-btn active" id="tabFront" onclick="showTab('front')">🪪 Cartão de Visita</button>
+      <button class="tab-btn" id="tabBack" onclick="showTab('back')">🎟️ Raspadinha (Verso)</button>
+    </div>
+
+    <div class="card">
+      <!-- FRENTE -->
+      <section class="view active" id="viewFront">
+        <div class="badge">💎 Mototáxi &amp; Entregas • Taquaritinga - SP</div>
+
+        <div class="brand">
+          <div class="logo-box">💎</div>
+          <div>
+            <h1>Diamante Motoboy</h1>
+            <p>Bruno Gabriel • Atendimento rápido</p>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <div class="info-row">
+            <span class="info-label">WhatsApp / Ligação</span>
+            <span class="info-val">(16) 99707-5750</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Cidade</span>
+            <span class="info-val">Taquaritinga - SP</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Responsável</span>
+            <span class="info-val">Bruno Gabriel</span>
+          </div>
+        </div>
+
+        <div class="services">
+          <span class="chip">🛵 Mototáxi</span>
+          <span class="chip">📦 Encomendas</span>
+          <span class="chip">📄 Documentos</span>
+          <span class="chip">🛒 Compras</span>
+          <span class="chip">🏪 Empresas / MEI</span>
+        </div>
+
+        <a class="btn btn-wa" href="https://wa.me/5516997075750?text=Ol%C3%A1%20Bruno%20(Diamante%20Motoboy)%2C%20vim%20pelo%20cart%C3%A3o%20digital%20e%20quero%20pedir%20uma%20corrida%2Fentrega!" target="_blank" rel="noopener">
+          💬 Chamar no WhatsApp
+        </a>
+
+        <div class="btn-row">
+          <a class="btn btn-secondary" href="tel:+5516997075750">📞 Ligar agora</a>
+          <button class="btn btn-secondary" onclick="shareCard()">🔗 Compartilhar</button>
+        </div>
+
+        <button class="btn btn-gold" onclick="showTab('back')">
+          🎁 Virar para a Raspadinha
+        </button>
+      </section>
+
+      <!-- VERSO / RASPADINHA -->
+      <section class="view" id="viewBack">
+        <div class="scratch-header">
+          <h2>🎟️ Raspe e Concorra!</h2>
+          <p>Deslize o dedo sobre a área cinza para revelar seu resultado</p>
+        </div>
+
+        <div class="scratch-stage" id="scratchStage">
+          <div class="prize-layer" id="prizeLayer">
+            <div class="prize-emoji" id="prizeEmoji">🎉</div>
+            <div class="prize-title" id="prizeTitle">Carregando...</div>
+            <div class="prize-desc" id="prizeDesc"></div>
+            <div class="prize-code" id="prizeCode" style="display:none;"></div>
+          </div>
+          <canvas id="scratchCanvas"></canvas>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="status-text" id="statusText">Progresso: 0%</div>
+
+        <a class="btn btn-wa" id="claimBtn" style="display:none;" target="_blank" rel="noopener">
+          💬 Resgatar prêmio no WhatsApp
+        </a>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="showTab('front')">⬅️ Ver frente</button>
+          <button class="btn btn-secondary" onclick="resetScratch(true)">🔄 Nova raspadinha</button>
+        </div>
+
+        <p class="rules">
+          Promoção válida para corridas e entregas em Taquaritinga - SP. Apresente o print e o código no WhatsApp (16) 99707-5750. Sujeito à disponibilidade e confirmação.
+        </p>
+      </section>
+    </div>
+
+    <div class="footer-note">
+      Diamante Motoboy • Bruno Gabriel • (16) 99707-5750
+    </div>
+  </div>
+
+  <script>
+    // ======= CONFIGURAÇÃO =======
+    const WHATSAPP_NUM = "5516997075750";
+    // Chance de ganhar corrida grátis (0.30 = 30%)
+    const CHANCE_CORRIDA_GRATIS = 0.30;
+    const CHANCE_DESCONTO = 0.35; // 35% ganha desconto, restante tenta novamente
+
+    const tabFront = document.getElementById('tabFront');
+    const tabBack = document.getElementById('tabBack');
+    const viewFront = document.getElementById('viewFront');
+    const viewBack = document.getElementById('viewBack');
+
+    function showTab(tab) {
+      const isBack = tab === 'back';
+      tabFront.classList.toggle('active', !isBack);
+      tabBack.classList.toggle('active', isBack);
+      viewFront.classList.toggle('active', !isBack);
+      viewBack.classList.toggle('active', isBack);
+      if (isBack) {
+        setTimeout(initScratchCanvas, 60);
+      }
+    }
+
+    function shareCard() {
+      const url = window.location.href;
+      const text = "Cartão Digital Diamante Motoboy (Bruno Gabriel) - Taquaritinga - SP. Raspe e concorra a uma corrida grátis!";
+      if (navigator.share) {
+        navigator.share({ title: "Diamante Motoboy", text, url }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => {
+          alert("Link copiado! Cole no WhatsApp para enviar.");
+        });
+      } else {
+        prompt("Copie o link abaixo:", url);
+      }
+    }
+
+    // ======= RASPADINHA =======
+    const canvas = document.getElementById('scratchCanvas');
+    const stage = document.getElementById('scratchStage');
+    const ctx = canvas.getContext('2d');
+    const progressFill = document.getElementById('progressFill');
+    const statusText = document.getElementById('statusText');
+    const claimBtn = document.getElementById('claimBtn');
+
+    let isDrawing = false;
+    let revealed = false;
+    let currentPrize = null;
+
+    function randomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "DIAMANTE-";
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function sortearPremio() {
+      const r = Math.random();
+      if (r < CHANCE_CORRIDA_GRATIS) {
+        return {
+          emoji: "🏆",
+          title: "CORRIDA GRÁTIS!",
+          desc: "Parabéns! Você ganhou 1 corrida grátis na cidade.",
+          code: randomCode(),
+          win: true
+        };
+      } else if (r < CHANCE_CORRIDA_GRATIS + CHANCE_DESCONTO) {
+        return {
+          emoji: "🔥",
+          title: "R$ 3,00 OFF!",
+          desc: "Desconto garantido na sua próxima corrida ou entrega.",
+          code: randomCode(),
+          win: true
+        };
+      } else {
+        return {
+          emoji: "😅",
+          title: "Não foi dessa vez",
+          desc: "Mas obrigado por participar! Peça sua corrida quando precisar.",
+          code: "",
+          win: false
+        };
+      }
+    }
+
+    function renderPrize(p) {
+      document.getElementById('prizeEmoji').textContent = p.emoji;
+      document.getElementById('prizeTitle').textContent = p.title;
+      document.getElementById('prizeDesc').textContent = p.desc;
+      const codeEl = document.getElementById('prizeCode');
+      if (p.code) {
+        codeEl.textContent = p.code;
+        codeEl.style.display = "inline-block";
+      } else {
+        codeEl.style.display = "none";
+      }
+    }
+
+    function initScratchCanvas() {
+      if (!currentPrize) {
+        currentPrize = sortearPremio();
+        renderPrize(currentPrize);
+      }
+
+      const rect = stage.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width));
+      canvas.height = Math.max(1, Math.floor(rect.height));
+
+      if (revealed) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      ctx.globalCompositeOperation = 'source-over';
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#9aa3b2');
+      grad.addColorStop(0.5, '#cbd2dc');
+      grad.addColorStop(1, '#7f8998');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Textura discreta
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      for (let i = 0; i < 65; i++) {
+        ctx.beginPath();
+        ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, Math.random() * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#1d2430';
+      ctx.font = '800 17px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('RASPE AQUI COM O DEDO', canvas.width / 2, canvas.height / 2 - 10);
+      ctx.font = '600 12px Inter, sans-serif';
+      ctx.fillText('DIAMANTE MOTOBOY • PRÊMIOS', canvas.width / 2, canvas.height / 2 + 16);
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function scratchAt(e) {
+      if (!isDrawing || revealed) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, 24, 0, Math.PI * 2);
+      ctx.fill();
+      checkProgress();
+    }
+
+    function checkProgress() {
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let transparent = 0;
+      const step = 16; // amostragem rápida
+      let total = 0;
+      for (let i = 3; i < img.length; i += 4 * step) {
+        total++;
+        if (img[i] < 128) transparent++;
+      }
+      const pct = Math.min(100, Math.round((transparent / Math.max(1, total)) * 100));
+      progressFill.style.width = pct + '%';
+      statusText.textContent = 'Progresso: ' + pct + '%';
+
+      if (pct >= 50 && !revealed) {
+        revealAll();
+      }
+    }
+
+    function revealAll() {
+      revealed = true;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      progressFill.style.width = '100%';
+      statusText.textContent = currentPrize.win ? 'Parabéns! Resultado revelado 🎉' : 'Resultado revelado.';
+
+      const msg = currentPrize.win
+        ? `Olá Bruno (Diamante Motoboy)! Raspei meu cartão digital e ganhei: ${currentPrize.title} | Código: ${currentPrize.code}`
+        : `Olá Bruno (Diamante Motoboy)! Vim pelo cartão digital e quero pedir uma corrida/entrega.`;
+      claimBtn.href = `https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(msg)}`;
+      claimBtn.textContent = currentPrize.win ? "💬 Resgatar prêmio no WhatsApp" : "💬 Chamar no WhatsApp";
+      claimBtn.style.display = "flex";
+
+      if (currentPrize.win) launchConfetti();
+    }
+
+    function resetScratch() {
+      revealed = false;
+      currentPrize = sortearPremio();
+      renderPrize(currentPrize);
+      progressFill.style.width = '0%';
+      statusText.textContent = 'Progresso: 0%';
+      claimBtn.style.display = 'none';
+      initScratchCanvas();
+    }
+
+    canvas.addEventListener('mousedown', (e) => { isDrawing = true; scratchAt(e); });
+    canvas.addEventListener('mousemove', scratchAt);
+    window.addEventListener('mouseup', () => { isDrawing = false; });
+
+    canvas.addEventListener('touchstart', (e) => { isDrawing = true; scratchAt(e); }, { passive: false });
+    canvas.addEventListener('touchmove', scratchAt, { passive: false });
+    window.addEventListener('touchend', () => { isDrawing = false; });
+
+    window.addEventListener('resize', () => {
+      if (viewBack.classList.contains('active') && !revealed) initScratchCanvas();
+    });
+
+    // ======= CONFETES =======
+    const confCanvas = document.getElementById('confettiCanvas');
+    const cctx = confCanvas.getContext('2d');
+    function launchConfetti() {
+      confCanvas.width = window.innerWidth;
+      confCanvas.height = window.innerHeight;
+      const colors = ['#f5b942', '#22c55e', '#ffffff', '#38bdf8', '#fb7185'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * confCanvas.width,
+        y: -20 - Math.random() * 140,
+        r: 4 + Math.random() * 5,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vx: -2 + Math.random() * 4,
+        vy: 3 + Math.random() * 4
+      }));
+      let frames = 0;
+      function anim() {
+        cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          cctx.fillStyle = p.c;
+          cctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+        });
+        frames++;
+        if (frames < 120) requestAnimationFrame(anim);
+        else cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+      }
+      anim();
+    }
+  </script>
+</body>
+</html>
