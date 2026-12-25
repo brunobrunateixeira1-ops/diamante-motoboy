@@ -132,7 +132,7 @@
     // =========================================================
     // CONFIGURAÇÃO SUPABASE — MARCAÇÃO 1 E 2
     const SUPABASE_URL = "https://aafrmssldcwutbckupjb.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_zg1Mdb-KVGChYIZdysSkyQ_LEuAQ0pm"; // <-- MARCAÇÃO: cole sua sb_publishable_... aqui
+    const SUPABASE_ANON_KEY = "sb_publishable_zg1Mdb-KVGChYIZdysSkyQ_LEuAQ0pm";
     // =========================================================
 
     const WHATSAPP_FONE = "5516997075750";
@@ -141,6 +141,7 @@
 
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
+    const prizeBoxEl = document.getElementById("prizeBox");
     const emojiEl = document.getElementById("emoji");
     const titleEl = document.getElementById("title");
     const descEl = document.getElementById("desc");
@@ -179,7 +180,7 @@
       titleEl.textContent = row.prize_title || "Resultado";
       descEl.textContent = row.prize_desc || "";
 
-      if (row.won && row.coupon_code) {
+      if (row.won && row.coupon_code && !bloqueado) {
         couponEl.textContent = "Cupom: " + row.coupon_code;
         couponEl.style.display = "inline-block";
         const texto = encodeURIComponent(
@@ -198,6 +199,7 @@
       if (!token) {
         bloqueado = true;
         canvas.style.display = "none";
+        prizeBoxEl.classList.add("locked");
         mostrarResultado({
           token: "-",
           won: false,
@@ -208,22 +210,10 @@
         return;
       }
 
-      if (SUPABASE_ANON_KEY.includes("COLE_SUA_PUBLISHABLE_KEY_AQUI")) {
-        bloqueado = true;
-        canvas.style.display = "none";
-        mostrarResultado({
-          token,
-          won: false,
-          prize_emoji: "⚙️",
-          prize_title: "Chave não configurada",
-          prize_desc: "Cole a Publishable key no index.html."
-        }, "Configuração pendente.");
-        return;
-      }
-
       const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/diamante_tokens?token=eq.${encodeURIComponent(token)}&select=*`,
+        `${SUPABASE_URL}/rest/v1/diamante_tokens?token=eq.${encodeURIComponent(token)}&select=*&cache=${Date.now()}`,
         {
+          cache: "no-store",
           headers: {
             apikey: SUPABASE_ANON_KEY,
             Authorization: `Bearer ${SUPABASE_ANON_KEY}`
@@ -235,6 +225,7 @@
       if (!Array.isArray(rows) || rows.length === 0) {
         bloqueado = true;
         canvas.style.display = "none";
+        prizeBoxEl.classList.add("locked");
         mostrarResultado({
           token,
           won: false,
@@ -250,8 +241,15 @@
       if (dadosToken.status !== "disponivel" || dadosToken.revealed) {
         bloqueado = true;
         canvas.style.display = "none";
+        prizeBoxEl.classList.add("locked");
         mostrarResultado(
-          dadosToken,
+          {
+            token: dadosToken.token,
+            won: false,
+            prize_emoji: "🚫",
+            prize_title: "Link já utilizado",
+            prize_desc: "Esse link de uso único já foi resgatado."
+          },
           "Este link já foi utilizado e não pode ser raspado novamente."
         );
         return;
@@ -267,6 +265,7 @@
 
       const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/consumir_token_diamante`, {
         method: "POST",
+        cache: "no-store",
         headers: {
           "Content-Type": "application/json",
           apikey: SUPABASE_ANON_KEY,
@@ -285,11 +284,26 @@
       const data = await res.json();
       const row = Array.isArray(data) ? data[0] : dadosToken;
       canvas.style.display = "none";
+
+      if (row && row.ja_usado) {
+        bloqueado = true;
+        prizeBoxEl.classList.add("locked");
+        mostrarResultado(
+          {
+            token: dadosToken.token,
+            won: false,
+            prize_emoji: "🚫",
+            prize_title: "Link já utilizado",
+            prize_desc: "Este link já havia sido consumido em outro acesso."
+          },
+          "Este link já havia sido consumido em outro acesso."
+        );
+        return;
+      }
+
       mostrarResultado(
-        row,
-        row.ja_usado
-          ? "Este link já havia sido consumido em outro acesso."
-          : "Link consumido e bloqueado para novos acessos."
+        row || dadosToken,
+        "Link consumido e bloqueado para novos acessos."
       );
     }
 
