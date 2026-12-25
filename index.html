@@ -14,12 +14,13 @@
       --text: #f3f4f6;
       --muted: #98a2b3;
       --green: #22c55e;
+      --red: #ef4444;
       --border: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #1b2333, var(--bg) 65%);
+      background: radial-gradient(circle at top, #1a2234, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -27,36 +28,26 @@
       justify-content: center;
       padding: 18px;
     }
-    .card {
+    .box {
       width: 100%;
       max-width: 420px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 22px 20px;
+      padding: 22px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--gold);
-      background: rgba(245, 185, 66, 0.12);
-      border: 1px solid rgba(245, 185, 66, 0.3);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-    h1 { font-size: 22px; margin-bottom: 4px; }
-    .sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
-    .stage {
+    .brand { text-align: center; margin-bottom: 14px; }
+    .brand h1 { font-size: 20px; color: var(--gold); }
+    .brand p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .scratch-wrap {
       position: relative;
       width: 100%;
       height: 210px;
       border-radius: 16px;
       overflow: hidden;
+      border: 1px solid rgba(245, 185, 66, 0.35);
       background: var(--card-2);
-      border: 1px solid var(--border);
       margin-bottom: 14px;
     }
     .prize {
@@ -68,18 +59,20 @@
       justify-content: center;
       text-align: center;
       padding: 18px;
+      gap: 6px;
     }
-    .prize-emoji { font-size: 42px; margin-bottom: 8px; }
-    .prize-title { font-size: 21px; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
-    .prize-desc { font-size: 13px; color: var(--muted); max-width: 290px; }
-    .code-pill {
-      margin-top: 10px;
-      font-size: 12px;
+    .prize .emoji { font-size: 42px; }
+    .prize .title { font-size: 20px; font-weight: 800; color: var(--gold); }
+    .prize .desc { font-size: 13px; color: var(--muted); }
+    .coupon {
+      margin-top: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
       font-weight: 700;
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.08);
-      padding: 5px 10px;
-      border-radius: 8px;
+      font-size: 13px;
       display: none;
     }
     canvas {
@@ -110,177 +103,226 @@
       padding: 14px;
       border-radius: 12px;
     }
-    .footer {
-      margin-top: 14px;
-      font-size: 11px;
-      color: var(--muted);
-      text-align: center;
-    }
+    .locked .emoji { font-size: 38px; }
+    .locked .title { color: #fca5a5; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="badge">TAQUARITINGA • SP</div>
-    <h1>Diamante Motoboy</h1>
-    <p class="sub">Raspe o cartão digital para ver seu benefício da corrida.</p>
-
-    <div class="stage">
-      <div class="prize">
-        <div class="prize-emoji" id="prizeEmoji">💎</div>
-        <div class="prize-title" id="prizeTitle">Carregando...</div>
-        <div class="prize-desc" id="prizeDesc"></div>
-        <div class="code-pill" id="codePill"></div>
-      </div>
-      <canvas id="scratchCanvas"></canvas>
+  <div class="box">
+    <div class="brand">
+      <h1>💎 Diamante Motoboy</h1>
+      <p>Taquaritinga - SP • (16) 99707-5750</p>
     </div>
 
-    <div class="status" id="statusText">Arraste o dedo para raspar</div>
-    <a class="btn" id="claimBtn" target="_blank" rel="noopener">Resgatar no WhatsApp</a>
-    <div class="footer">WhatsApp (16) 99707-5750 • 1 raspada por link</div>
+    <div class="scratch-wrap" id="wrap">
+      <div class="prize" id="prizeBox">
+        <div class="emoji" id="emoji">⏳</div>
+        <div class="title" id="title">Validando link...</div>
+        <div class="desc" id="desc">Aguarde um instante.</div>
+        <div class="coupon" id="coupon"></div>
+      </div>
+      <canvas id="canvas"></canvas>
+    </div>
+
+    <div class="status" id="status"></div>
+    <a class="btn" id="whatsappBtn" target="_blank" rel="noopener">Resgatar no WhatsApp</a>
   </div>
 
   <script>
-    (function () {
-      const WHATSAPP = "5516997075750";
-      const params = new URLSearchParams(window.location.search);
-      const token = (params.get("c") || "").trim();
-      const canvas = document.getElementById("scratchCanvas");
-      const ctx = canvas.getContext("2d");
-      const prizeEmoji = document.getElementById("prizeEmoji");
-      const prizeTitle = document.getElementById("prizeTitle");
-      const prizeDesc = document.getElementById("prizeDesc");
-      const codePill = document.getElementById("codePill");
-      const statusText = document.getElementById("statusText");
-      const claimBtn = document.getElementById("claimBtn");
+    // =========================================================
+    // CONFIGURAÇÃO SUPABASE — MARCAÇÃO 1 E 2
+    const SUPABASE_URL = "https://aafrmssldcwutbckupjb.supabase.co";
+    const SUPABASE_ANON_KEY = "COLE_SUA_PUBLISHABLE_KEY_AQUI"; // <-- MARCAÇÃO: cole sua sb_publishable_... aqui
+    // =========================================================
 
+    const WHATSAPP_FONE = "5516997075750";
+    const params = new URLSearchParams(window.location.search);
+    const token = (params.get("token") || "").trim();
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const emojiEl = document.getElementById("emoji");
+    const titleEl = document.getElementById("title");
+    const descEl = document.getElementById("desc");
+    const couponEl = document.getElementById("coupon");
+    const statusEl = document.getElementById("status");
+    const btnEl = document.getElementById("whatsappBtn");
+
+    let dadosToken = null;
+    let jaResgatou = false;
+    let riscando = false;
+    let bloqueado = false;
+
+    function configurarCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+      grad.addColorStop(0, "#f5b942");
+      grad.addColorStop(1, "#c98a12");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, rect.width, rect.height);
+
+      ctx.fillStyle = "#141923";
+      ctx.font = "800 18px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("RASPE AQUI", rect.width / 2, rect.height / 2 - 6);
+      ctx.font = "600 13px system-ui, sans-serif";
+      ctx.fillText("Uso único • Não repasse o link", rect.width / 2, rect.height / 2 + 18);
+    }
+
+    function mostrarResultado(row, mensagemStatus) {
+      emojiEl.textContent = row.prize_emoji || "🎟️";
+      titleEl.textContent = row.prize_title || "Resultado";
+      descEl.textContent = row.prize_desc || "";
+
+      if (row.won && row.coupon_code) {
+        couponEl.textContent = "Cupom: " + row.coupon_code;
+        couponEl.style.display = "inline-block";
+        const texto = encodeURIComponent(
+          `Olá Diamante Motoboy! Ganhei na raspadinha: ${row.prize_title} (Cupom: ${row.coupon_code}, Token: ${row.token}).`
+        );
+        btnEl.href = `https://wa.me/${WHATSAPP_FONE}?text=${texto}`;
+        btnEl.style.display = "flex";
+      } else {
+        couponEl.style.display = "none";
+        btnEl.style.display = "none";
+      }
+      statusEl.textContent = mensagemStatus;
+    }
+
+    async function carregarToken() {
       if (!token) {
+        bloqueado = true;
         canvas.style.display = "none";
-        prizeEmoji.textContent = "🔒";
-        prizeTitle.textContent = "Link inválido ou expirado";
-        prizeDesc.textContent = "Peça um novo link para a Diamante Motoboy após sua corrida.";
-        statusText.textContent = "Acesso permitido apenas com link ?c=TOKEN";
+        mostrarResultado({
+          token: "-",
+          won: false,
+          prize_emoji: "🔒",
+          prize_title: "Link sem código",
+          prize_desc: "Solicite um link válido para a Diamante Motoboy."
+        }, "Acesso bloqueado.");
         return;
       }
 
-      const storageKey = `diamante_raspadinha_${token}`;
-
-      function sortearPremio() {
-        const r = Math.random() * 100;
-        if (r < 65) {
-          return { won: false, emoji: "🏍️", title: "Não foi dessa vez", desc: "Obrigado pela corrida! Peça um novo link na próxima entrega." };
-        }
-        if (r < 81) {
-          return { won: true, emoji: "🎟️", title: "R$ 1,50 de desconto", desc: "Válido na próxima corrida com a Diamante Motoboy." };
-        }
-        if (r < 97) {
-          return { won: true, emoji: "🎟️", title: "R$ 3,00 de desconto", desc: "Válido na próxima corrida com a Diamante Motoboy." };
-        }
-        return { won: true, emoji: "🏆", title: "Corrida Grátis!", desc: "Prêmio especial da Diamante Motoboy em Taquaritinga." };
-      }
-
-      function lerEstado() {
-        try {
-          const raw = localStorage.getItem(storageKey);
-          return raw ? JSON.parse(raw) : null;
-        } catch (_) {
-          return null;
-        }
-      }
-
-      function salvarEstado(data) {
-        try {
-          localStorage.setItem(storageKey, JSON.stringify(data));
-        } catch (_) {}
-      }
-
-      let state = lerEstado();
-      if (!state) {
-        const premio = sortearPremio();
-        const cupom = `DIAMANTE-${token.slice(-4).toUpperCase()}`;
-        state = { premio, cupom, revealed: false };
-        salvarEstado(state);
-      }
-
-      prizeEmoji.textContent = state.premio.emoji;
-      prizeTitle.textContent = state.premio.title;
-      prizeDesc.textContent = state.premio.desc;
-
-      function mostrarResgate() {
-        state.revealed = true;
-        salvarEstado(state);
+      if (SUPABASE_ANON_KEY.includes("COLE_SUA_PUBLISHABLE_KEY_AQUI")) {
+        bloqueado = true;
         canvas.style.display = "none";
-        if (state.premio.won) {
-          codePill.textContent = `Código: ${state.cupom}`;
-          codePill.style.display = "inline-block";
-          statusText.textContent = "Prêmio liberado! Envie o código no WhatsApp.";
-          const texto = encodeURIComponent(
-            `Olá Diamante Motoboy! Raspei o link ${token} e ganhei: ${state.premio.title}. Código: ${state.cupom}`
-          );
-          claimBtn.href = `https://wa.me/${WHATSAPP}?text=${texto}`;
-          claimBtn.style.display = "flex";
-        } else {
-          statusText.textContent = "Cartão já utilizado neste link.";
+        mostrarResultado({
+          token,
+          won: false,
+          prize_emoji: "⚙️",
+          prize_title: "Chave não configurada",
+          prize_desc: "Cole a Publishable key no index.html."
+        }, "Configuração pendente.");
+        return;
+      }
+
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/diamante_tokens?token=eq.${encodeURIComponent(token)}&select=*`,
+        {
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+          }
         }
+      );
+
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) {
+        bloqueado = true;
+        canvas.style.display = "none";
+        mostrarResultado({
+          token,
+          won: false,
+          prize_emoji: "🔒",
+          prize_title: "Link inválido",
+          prize_desc: "Esse código não existe ou já expirou."
+        }, "Link inválido.");
+        return;
       }
 
-      function desenharCobertura() {
-        const rect = canvas.getBoundingClientRect();
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dadosToken = rows[0];
 
-        const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
-        grad.addColorStop(0, "#f5b942");
-        grad.addColorStop(1, "#c98a12");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, rect.width, rect.height);
-
-        ctx.fillStyle = "#141923";
-        ctx.font = "800 18px system-ui, -apple-system, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("RASPE AQUI", rect.width / 2, rect.height / 2 - 6);
-        ctx.font = "600 12px system-ui, -apple-system, sans-serif";
-        ctx.fillText("Diamante Motoboy", rect.width / 2, rect.height / 2 + 18);
+      if (dadosToken.status !== "disponivel" || dadosToken.revealed) {
+        bloqueado = true;
+        canvas.style.display = "none";
+        mostrarResultado(
+          dadosToken,
+          "Este link já foi utilizado e não pode ser raspado novamente."
+        );
+        return;
       }
 
-      if (state.revealed) {
-        mostrarResgate();
-      } else {
-        desenharCobertura();
+      configurarCanvas();
+      statusEl.textContent = "Passe o dedo para raspar.";
+    }
+
+    async function consumirNoBanco() {
+      if (jaResgatou || !dadosToken) return;
+      jaResgatou = true;
+
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/consumir_token_diamante`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify({
+          p_token: dadosToken.token,
+          p_won: Boolean(dadosToken.won),
+          p_emoji: dadosToken.prize_emoji || "🎟️",
+          p_title: dadosToken.prize_title || "Participação",
+          p_desc: dadosToken.prize_desc || "",
+          p_coupon: dadosToken.coupon_code || null
+        })
+      });
+
+      const data = await res.json();
+      const row = Array.isArray(data) ? data[0] : dadosToken;
+      canvas.style.display = "none";
+      mostrarResultado(
+        row,
+        row.ja_usado
+          ? "Este link já havia sido consumido em outro acesso."
+          : "Link consumido e bloqueado para novos acessos."
+      );
+    }
+
+    function raspar(clientX, clientY) {
+      if (bloqueado || !dadosToken) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(x, y, 24, 0, Math.PI * 2);
+      ctx.fill();
+
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let transparent = 0;
+      for (let i = 3; i < pixels.length; i += 16) {
+        if (pixels[i] === 0) transparent++;
       }
-
-      let drawing = false;
-      function scratchAt(e) {
-        if (!drawing || state.revealed) return;
-        const rect = canvas.getBoundingClientRect();
-        const point = e.touches ? e.touches[0] : e;
-        const x = point.clientX - rect.left;
-        const y = point.clientY - rect.top;
-
-        ctx.globalCompositeOperation = "destination-out";
-        ctx.beginPath();
-        ctx.arc(x, y, 22, 0, Math.PI * 2);
-        ctx.fill();
-
-        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-        let transparent = 0;
-        for (let i = 3; i < pixels.length; i += 16) {
-          if (pixels[i] === 0) transparent++;
-        }
-        const total = pixels.length / 16;
-        if (transparent / total > 0.52) {
-          mostrarResgate();
-        }
+      const total = pixels.length / 16;
+      if (transparent / total > 0.52) {
+        consumirNoBanco();
       }
+    }
 
-      canvas.addEventListener("pointerdown", (e) => { drawing = true; scratchAt(e); });
-      window.addEventListener("pointerup", () => { drawing = false; });
-      canvas.addEventListener("pointermove", scratchAt);
-      canvas.addEventListener("touchstart", (e) => { e.preventDefault(); drawing = true; scratchAt(e); }, { passive: false });
-      canvas.addEventListener("touchmove", (e) => { e.preventDefault(); scratchAt(e); }, { passive: false });
-      window.addEventListener("touchend", () => { drawing = false; });
-    })();
+    canvas.addEventListener("pointerdown", (e) => { riscando = true; raspar(e.clientX, e.clientY); });
+    window.addEventListener("pointerup", () => { riscando = false; });
+    canvas.addEventListener("pointermove", (e) => { if (riscando) raspar(e.clientX, e.clientY); });
+    canvas.addEventListener("touchstart", (e) => { riscando = true; const t = e.touches[0]; if (t) raspar(t.clientX, t.clientY); }, { passive: true });
+    canvas.addEventListener("touchmove", (e) => { if (!riscando) return; const t = e.touches[0]; if (t) raspar(t.clientX, t.clientY); }, { passive: true });
+    window.addEventListener("touchend", () => { riscando = false; });
+
+    carregarToken();
   </script>
 </body>
 </html>
