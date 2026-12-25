@@ -6,104 +6,101 @@
   <title>Gerador de Raspadinha | Diamante Motoboy</title>
   <style>
     body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
       font-family: system-ui, -apple-system, sans-serif;
       background: #0b0e14;
       color: #f3f4f6;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 18px;
     }
-    .card {
+    .box {
       width: 100%;
       max-width: 420px;
       background: #141923;
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid #283244;
       border-radius: 18px;
-      padding: 20px;
-      display: grid;
-      gap: 12px;
+      padding: 22px;
     }
-    h1 { font-size: 19px; color: #f5b942; }
-    label { font-size: 13px; color: #98a2b3; display: grid; gap: 6px; }
-    select, input, button {
+    select, button {
       width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.12);
-      background: #1b2230;
-      color: #f3f4f6;
-      font-size: 14px;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 10px;
     }
-    button {
-      background: #f5b942;
-      color: #0b0e14;
-      font-weight: 800;
-      cursor: pointer;
-      border: none;
-    }
+    select { background: #0f1722; color: #f8fafc; border: 1px solid #334155; }
+    .gen { background: #facc15; color: #111827; border: 0; cursor: pointer; }
+    .copy { background: #22c55e; color: #052e16; border: 0; cursor: pointer; }
     .out {
-      background: #0e131b;
-      border: 1px dashed rgba(245,185,66,0.4);
+      margin-top: 12px;
       padding: 12px;
-      border-radius: 10px;
+      border-radius: 12px;
+      border: 1px dashed #64748b;
       word-break: break-all;
       font-size: 13px;
+      color: #e2e8f0;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>💎 Gerador — Diamante Motoboy</h1>
-    <label>
-      Resultado do link
-      <select id="preset">
-        <option value="win_free">Corrida grátis (Cupom DIAMANTE-FREE)</option>
-        <option value="win_off">R$ 5 de desconto (Cupom DIAMANTE-5)</option>
-        <option value="lose">Não foi dessa vez (bloqueia após abrir)</option>
-      </select>
-    </label>
-    <button id="gerarBtn" type="button">Gerar link de uso único</button>
-    <div class="out" id="saida">Clique para gerar o link.</div>
-    <button id="copiarBtn" type="button">Copiar link</button>
+  <div class="box">
+    <h1 style="margin:0;font-size:22px;">💎 Gerador — Diamante Motoboy</h1>
+    <label for="premio" style="display:block;margin-top:14px;font-size:13px;color:#94a3b8;">Prêmio do link</label>
+    <select id="premio">
+      <option value="corrida">Corrida grátis (Cupom DIAMANTE-FREE)</option>
+      <option value="desconto">50% de desconto (Cupom DIAMANTE-50)</option>
+    </select>
+    <button class="gen" id="gerarBtn" type="button">Gerar link de uso único</button>
+    <div class="out" id="saida">Nenhum link gerado ainda.</div>
+    <button class="copy" id="copiarBtn" type="button">Copiar link</button>
   </div>
 
   <script>
-    // =========================================================
-    // CONFIGURAÇÃO SUPABASE — MESMA URL E CHAVE DO index.html
     const SUPABASE_URL = "https://aafrmssldcwutbckupjb.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_zg1Mdb-KVGChYIZdysSkyQ_LEuAQ0pm"; // <-- MARCAÇÃO: cole sua sb_publishable_... aqui
-    // =========================================================
+    const SUPABASE_ANON_KEY = "sb_publishable_zg1Mdb-KVGChYIZdysSkyQ_LEuAQ0pm";
+    const BASE_URL = "https://brunobrunateixeira1-ops.github.io/diamante-motoboy/";
 
-    const BASE_RASPADINHA_URL = "https://brunobrunateixeira1-ops.github.io/diamante-motoboy/";
     const saida = document.getElementById("saida");
     let ultimoLink = "";
 
     function gerarToken() {
-      return "DM-" + Math.random().toString(36).slice(2, 8).toUpperCase() + "-" + Date.now().toString(36).toUpperCase();
+      const a = Math.random().toString(36).slice(2, 8).toUpperCase();
+      const b = Date.now().toString(36).toUpperCase();
+      return `DM-${a}-${b}`;
     }
 
     document.getElementById("gerarBtn").addEventListener("click", async () => {
-      if (SUPABASE_ANON_KEY.includes("COLE_SUA_PUBLISHABLE_KEY_AQUI")) {
-        saida.textContent = "Cole a Publishable key no gerador.html antes de gerar.";
-        return;
-      }
-
-      const preset = document.getElementById("preset").value;
+      const tipo = document.getElementById("premio").value;
       const token = gerarToken();
+      const payload = tipo === "desconto"
+        ? {
+            token,
+            status: "disponivel",
+            revealed: false,
+            prize_emoji: "🏷️",
+            prize_title: "50% de desconto",
+            prize_desc: "Válido para sua próxima corrida com o Diamante Motoboy.",
+            coupon_code: "DIAMANTE-50"
+          }
+        : {
+            token,
+            status: "disponivel",
+            revealed: false,
+            prize_emoji: "💎",
+            prize_title: "Corrida grátis",
+            prize_desc: "Válido para atendimento Diamante Motoboy em Taquaritinga - SP.",
+            coupon_code: "DIAMANTE-FREE"
+          };
 
-      const payload = preset === "win_free"
-        ? { token, status: "disponivel", won: true, prize_emoji: "🏆", prize_title: "Corrida Grátis", prize_desc: "Válida em Taquaritinga - SP.", coupon_code: "DIAMANTE-FREE", revealed: false }
-        : preset === "win_off"
-        ? { token, status: "disponivel", won: true, prize_emoji: "🎟️", prize_title: "R$ 5 de Desconto", prize_desc: "Válido na próxima entrega.", coupon_code: "DIAMANTE-5", revealed: false }
-        : { token, status: "disponivel", won: false, prize_emoji: "🛵", prize_title: "Quase foi!", prize_desc: "Obrigado por participar com a Diamante Motoboy.", coupon_code: null, revealed: false };
-
+      saida.textContent = "Salvando no Supabase...";
       const res = await fetch(`${SUPABASE_URL}/rest/v1/diamante_tokens`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Prefer: "return=representation",
+          Prefer: "return=minimal",
           apikey: SUPABASE_ANON_KEY,
           Authorization: `Bearer ${SUPABASE_ANON_KEY}`
         },
@@ -111,18 +108,19 @@
       });
 
       if (!res.ok) {
-        saida.textContent = "Erro ao salvar no Supabase (" + res.status + ").";
+        const txt = await res.text();
+        saida.textContent = `Erro ao salvar (${res.status}): ${txt}`;
         return;
       }
 
-      ultimoLink = `${BASE_RASPADINHA_URL}?token=${encodeURIComponent(token)}`;
+      ultimoLink = `${BASE_URL}?token=${encodeURIComponent(token)}`;
       saida.textContent = ultimoLink;
     });
 
     document.getElementById("copiarBtn").addEventListener("click", async () => {
       if (!ultimoLink) return;
-      await navigator.clipboard.writeText(ultimoLink);
-      saida.textContent = "Copiado: " + ultimoLink;
+      try { await navigator.clipboard.writeText(ultimoLink); } catch (_) {}
+      saida.textContent = `Copiado: ${ultimoLink}`;
     });
   </script>
 </body>
