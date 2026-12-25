@@ -448,245 +448,170 @@
 
   <script>
     // ======= CONFIGURAÇÃO =======
-    const WHATSAPP_NUM = "5516997075750";
-    // Chance de ganhar corrida grátis (0.30 = 30%)
-    const CHANCE_CORRIDA_GRATIS = 0.30;
-    const CHANCE_DESCONTO = 0.35; // 35% ganha desconto, restante tenta novamente
+     const WHATSAPP_NUMBER = "5516997075750";
 
-    const tabFront = document.getElementById('tabFront');
-    const tabBack = document.getElementById('tabBack');
-    const viewFront = document.getElementById('viewFront');
-    const viewBack = document.getElementById('viewBack');
+// Probabilidades em decimal (soma = 1.00)
+const CHANCE_TENTE_NOVAMENTE = 0.65; // 65% Não foi dessa vez
+const CHANCE_DESCONTO_150 = 0.17;    // 17% R$ 1,50 OFF (corrida sai R$ 8,50)
+const CHANCE_DESCONTO_2 = 0.10;      // 10% R$ 2,00 OFF (corrida sai R$ 8,00)
+const CHANCE_DESCONTO_3 = 0.05;      // 5%  R$ 3,00 OFF (corrida sai R$ 7,00)
+const CHANCE_CORRIDA_GRATIS = 0.03;  // 3%  Corrida grátis (raio local)
 
-    function showTab(tab) {
-      const isBack = tab === 'back';
-      tabFront.classList.toggle('active', !isBack);
-      tabBack.classList.toggle('active', isBack);
-      viewFront.classList.toggle('active', !isBack);
-      viewBack.classList.toggle('active', isBack);
-      if (isBack) {
-        setTimeout(initScratchCanvas, 60);
-      }
+function randomCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "DIAMANTE-";
+  for (let i = 0; i < 4; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
+function sortearPremio() {
+  const r = Math.random();
+  const f1 = CHANCE_TENTE_NOVAMENTE;
+  const f2 = f1 + CHANCE_DESCONTO_150;
+  const f3 = f2 + CHANCE_DESCONTO_2;
+  const f4 = f3 + CHANCE_DESCONTO_3;
+
+  if (r < f1) {
+    return { emoji: "🎟️", title: "Não foi dessa vez!", desc: "Guarde o cartão e tente na próxima rodada.", code: null, win: false };
+  }
+  if (r < f2) {
+    return { emoji: "⚡", title: "R$ 1,50 OFF!", desc: "Vale na corrida de R$ 10 (sai R$ 8,50) ou entrega MEI.", code: randomCode(), win: true };
+  }
+  if (r < f3) {
+    return { emoji: "💎", title: "R$ 2,00 OFF!", desc: "Vale na corrida de R$ 10 (sai R$ 8,00) ou entrega MEI.", code: randomCode(), win: true };
+  }
+  if (r < f4) {
+    return { emoji: "🔥", title: "R$ 3,00 OFF!", desc: "Desconto máximo da promo (sai R$ 7,00 na corrida de R$ 10).", code: randomCode(), win: true };
+  }
+  return { emoji: "🏆", title: "Corrida grátis!", desc: "Válido no raio local em Taquaritinga (1 resgate por cliente).", code: randomCode(), win: true };
+}
+
+function renderPrize(prize) {
+  const prizeTitle = document.getElementById("prizeTitle");
+  const prizeCode = document.getElementById("prizeCode");
+  const claimBtn = document.getElementById("claimBtn");
+
+  if (prizeTitle) prizeTitle.textContent = `${prize.emoji} ${prize.title}`;
+
+  if (!prize.win) {
+    if (prizeCode) prizeCode.textContent = prize.desc;
+    if (claimBtn) {
+      claimBtn.style.display = "none";
+      claimBtn.removeAttribute("href");
     }
+    return;
+  }
 
-    function shareCard() {
-      const url = window.location.href;
-      const text = "Cartão Digital Diamante Motoboy (Bruno Gabriel) - Taquaritinga - SP. Raspe e concorra a uma corrida grátis!";
-      if (navigator.share) {
-        navigator.share({ title: "Diamante Motoboy", text, url }).catch(() => {});
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => {
-          alert("Link copiado! Cole no WhatsApp para enviar.");
-        });
-      } else {
-        prompt("Copie o link abaixo:", url);
-      }
+  const msg = encodeURIComponent(
+    `Olá Diamante Motoboy! Raspei o cartão digital e ganhei: ${prize.title}. Código: ${prize.code} (1 resgate por cliente em Taquaritinga).`
+  );
+  if (prizeCode) prizeCode.textContent = `Código: ${prize.code}`;
+  if (claimBtn) {
+    claimBtn.style.display = "inline-flex";
+    claimBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+  }
+}
+
+function setScratch() {
+  revealed = false;
+  currentPrize = sortearPremio();
+  renderPrize(currentPrize);
+  if (typeof claimBtn !== "undefined" && claimBtn) {
+    claimBtn.style.display = "none";
+  }
+  if (typeof ctx !== "undefined" && typeof canvas !== "undefined") {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#c98a12";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  if (typeof progressFill !== "undefined" && progressFill) {
+    progressFill.style.width = "0%";
+  }
+  if (typeof statusText !== "undefined" && statusText) {
+    statusText.textContent = "Raspe para descobrir seu const WHATSAPP_NUMBER = "5516997075750";
+
+// Probabilidades em decimal (soma = 1.00)
+const CHANCE_TENTE_NOVAMENTE = 0.65; // 65% Não foi dessa vez
+const CHANCE_DESCONTO_150 = 0.17;    // 17% R$ 1,50 OFF (corrida sai R$ 8,50)
+const CHANCE_DESCONTO_2 = 0.10;      // 10% R$ 2,00 OFF (corrida sai R$ 8,00)
+const CHANCE_DESCONTO_3 = 0.05;      // 5%  R$ 3,00 OFF (corrida sai R$ 7,00)
+const CHANCE_CORRIDA_GRATIS = 0.03;  // 3%  Corrida grátis (raio local)
+
+function randomCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "DIAMANTE-";
+  for (let i = 0; i < 4; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
+function sortearPremio() {
+  const r = Math.random();
+  const f1 = CHANCE_TENTE_NOVAMENTE;
+  const f2 = f1 + CHANCE_DESCONTO_150;
+  const f3 = f2 + CHANCE_DESCONTO_2;
+  const f4 = f3 + CHANCE_DESCONTO_3;
+
+  if (r < f1) {
+    return { emoji: "🎟️", title: "Não foi dessa vez!", desc: "Guarde o cartão e tente na próxima rodada.", code: null, win: false };
+  }
+  if (r < f2) {
+    return { emoji: "⚡", title: "R$ 1,50 OFF!", desc: "Vale na corrida de R$ 10 (sai R$ 8,50) ou entrega MEI.", code: randomCode(), win: true };
+  }
+  if (r < f3) {
+    return { emoji: "💎", title: "R$ 2,00 OFF!", desc: "Vale na corrida de R$ 10 (sai R$ 8,00) ou entrega MEI.", code: randomCode(), win: true };
+  }
+  if (r < f4) {
+    return { emoji: "🔥", title: "R$ 3,00 OFF!", desc: "Desconto máximo da promo (sai R$ 7,00 na corrida de R$ 10).", code: randomCode(), win: true };
+  }
+  return { emoji: "🏆", title: "Corrida grátis!", desc: "Válido no raio local em Taquaritinga (1 resgate por cliente).", code: randomCode(), win: true };
+}
+
+function renderPrize(prize) {
+  const prizeTitle = document.getElementById("prizeTitle");
+  const prizeCode = document.getElementById("prizeCode");
+  const claimBtn = document.getElementById("claimBtn");
+
+  if (prizeTitle) prizeTitle.textContent = `${prize.emoji} ${prize.title}`;
+
+  if (!prize.win) {
+    if (prizeCode) prizeCode.textContent = prize.desc;
+    if (claimBtn) {
+      claimBtn.style.display = "none";
+      claimBtn.removeAttribute("href");
     }
+    return;
+  }
 
-    // ======= RASPADINHA =======
-    const canvas = document.getElementById('scratchCanvas');
-    const stage = document.getElementById('scratchStage');
-    const ctx = canvas.getContext('2d');
-    const progressFill = document.getElementById('progressFill');
-    const statusText = document.getElementById('statusText');
-    const claimBtn = document.getElementById('claimBtn');
+  const msg = encodeURIComponent(
+    `Olá Diamante Motoboy! Raspei o cartão digital e ganhei: ${prize.title}. Código: ${prize.code} (1 resgate por cliente em Taquaritinga).`
+  );
+  if (prizeCode) prizeCode.textContent = `Código: ${prize.code}`;
+  if (claimBtn) {
+    claimBtn.style.display = "inline-flex";
+    claimBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+  }
+}
 
-    let isDrawing = false;
-    let revealed = false;
-    let currentPrize = null;
-
-    function randomCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let out = "DIAMANTE-";
-      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
-    }
-
-    function sortearPremio() {
-      const r = Math.random();
-      if (r < CHANCE_CORRIDA_GRATIS) {
-        return {
-          emoji: "🏆",
-          title: "CORRIDA GRÁTIS!",
-          desc: "Parabéns! Você ganhou 1 corrida grátis na cidade.",
-          code: randomCode(),
-          win: true
-        };
-      } else if (r < CHANCE_CORRIDA_GRATIS + CHANCE_DESCONTO) {
-        return {
-          emoji: "🔥",
-          title: "R$ 3,00 OFF!",
-          desc: "Desconto garantido na sua próxima corrida ou entrega.",
-          code: randomCode(),
-          win: true
-        };
-      } else {
-        return {
-          emoji: "😅",
-          title: "Não foi dessa vez",
-          desc: "Mas obrigado por participar! Peça sua corrida quando precisar.",
-          code: "",
-          win: false
-        };
-      }
-    }
-
-    function renderPrize(p) {
-      document.getElementById('prizeEmoji').textContent = p.emoji;
-      document.getElementById('prizeTitle').textContent = p.title;
-      document.getElementById('prizeDesc').textContent = p.desc;
-      const codeEl = document.getElementById('prizeCode');
-      if (p.code) {
-        codeEl.textContent = p.code;
-        codeEl.style.display = "inline-block";
-      } else {
-        codeEl.style.display = "none";
-      }
-    }
-
-    function initScratchCanvas() {
-      if (!currentPrize) {
-        currentPrize = sortearPremio();
-        renderPrize(currentPrize);
-      }
-
-      const rect = stage.getBoundingClientRect();
-      canvas.width = Math.max(1, Math.floor(rect.width));
-      canvas.height = Math.max(1, Math.floor(rect.height));
-
-      if (revealed) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        return;
-      }
-
-      ctx.globalCompositeOperation = 'source-over';
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, '#9aa3b2');
-      grad.addColorStop(0.5, '#cbd2dc');
-      grad.addColorStop(1, '#7f8998');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // Textura discreta
-      ctx.fillStyle = 'rgba(255,255,255,0.18)';
-      for (let i = 0; i < 65; i++) {
-        ctx.beginPath();
-        ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, Math.random() * 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.fillStyle = '#1d2430';
-      ctx.font = '800 17px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('RASPE AQUI COM O DEDO', canvas.width / 2, canvas.height / 2 - 10);
-      ctx.font = '600 12px Inter, sans-serif';
-      ctx.fillText('DIAMANTE MOTOBOY • PRÊMIOS', canvas.width / 2, canvas.height / 2 + 16);
-    }
-
-    function getPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: clientX - rect.left, y: clientY - rect.top };
-    }
-
-    function scratchAt(e) {
-      if (!isDrawing || revealed) return;
-      e.preventDefault();
-      const pos = getPos(e);
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.beginPath();
-      ctx.arc(pos.x, pos.y, 24, 0, Math.PI * 2);
-      ctx.fill();
-      checkProgress();
-    }
-
-    function checkProgress() {
-      const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      let transparent = 0;
-      const step = 16; // amostragem rápida
-      let total = 0;
-      for (let i = 3; i < img.length; i += 4 * step) {
-        total++;
-        if (img[i] < 128) transparent++;
-      }
-      const pct = Math.min(100, Math.round((transparent / Math.max(1, total)) * 100));
-      progressFill.style.width = pct + '%';
-      statusText.textContent = 'Progresso: ' + pct + '%';
-
-      if (pct >= 50 && !revealed) {
-        revealAll();
-      }
-    }
-
-    function revealAll() {
-      revealed = true;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      progressFill.style.width = '100%';
-      statusText.textContent = currentPrize.win ? 'Parabéns! Resultado revelado 🎉' : 'Resultado revelado.';
-
-      const msg = currentPrize.win
-        ? `Olá Bruno (Diamante Motoboy)! Raspei meu cartão digital e ganhei: ${currentPrize.title} | Código: ${currentPrize.code}`
-        : `Olá Bruno (Diamante Motoboy)! Vim pelo cartão digital e quero pedir uma corrida/entrega.`;
-      claimBtn.href = `https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(msg)}`;
-      claimBtn.textContent = currentPrize.win ? "💬 Resgatar prêmio no WhatsApp" : "💬 Chamar no WhatsApp";
-      claimBtn.style.display = "flex";
-
-      if (currentPrize.win) launchConfetti();
-    }
-
-    function resetScratch() {
-      revealed = false;
-      currentPrize = sortearPremio();
-      renderPrize(currentPrize);
-      progressFill.style.width = '0%';
-      statusText.textContent = 'Progresso: 0%';
-      claimBtn.style.display = 'none';
-      initScratchCanvas();
-    }
-
-    canvas.addEventListener('mousedown', (e) => { isDrawing = true; scratchAt(e); });
-    canvas.addEventListener('mousemove', scratchAt);
-    window.addEventListener('mouseup', () => { isDrawing = false; });
-
-    canvas.addEventListener('touchstart', (e) => { isDrawing = true; scratchAt(e); }, { passive: false });
-    canvas.addEventListener('touchmove', scratchAt, { passive: false });
-    window.addEventListener('touchend', () => { isDrawing = false; });
-
-    window.addEventListener('resize', () => {
-      if (viewBack.classList.contains('active') && !revealed) initScratchCanvas();
-    });
-
-    // ======= CONFETES =======
-    const confCanvas = document.getElementById('confettiCanvas');
-    const cctx = confCanvas.getContext('2d');
-    function launchConfetti() {
-      confCanvas.width = window.innerWidth;
-      confCanvas.height = window.innerHeight;
-      const colors = ['#f5b942', '#22c55e', '#ffffff', '#38bdf8', '#fb7185'];
-      const pieces = Array.from({ length: 90 }, () => ({
-        x: Math.random() * confCanvas.width,
-        y: -20 - Math.random() * 140,
-        r: 4 + Math.random() * 5,
-        c: colors[Math.floor(Math.random() * colors.length)],
-        vx: -2 + Math.random() * 4,
-        vy: 3 + Math.random() * 4
-      }));
-      let frames = 0;
-      function anim() {
-        cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
-        pieces.forEach(p => {
-          p.x += p.vx; p.y += p.vy;
-          cctx.fillStyle = p.c;
-          cctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
-        });
-        frames++;
-        if (frames < 120) requestAnimationFrame(anim);
-        else cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
-      }
-      anim();
-    }
-  </script>
-</body>
-</html>
+function setScratch() {
+  revealed = false;
+  currentPrize = sortearPremio();
+  renderPrize(currentPrize);
+  if (typeof claimBtn !== "undefined" && claimBtn) {
+    claimBtn.style.display = "none";
+  }
+  if (typeof ctx !== "undefined" && typeof canvas !== "undefined") {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#c98a12";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  if (typeof progressFill !== "undefined" && progressFill) {
+    progressFill.style.width = "0%";
+  }
+  if (typeof statusText !== "undefined" && statusText) {
+    statusText.textContent = "Raspe para descobrir seu cupom";
+  }
+}
