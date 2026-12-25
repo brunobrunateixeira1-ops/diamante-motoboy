@@ -115,16 +115,16 @@
       descEl.textContent = desc;
       hintEl.textContent = hint || "";
 
-      if (coupon) {
+      if (coupon && coupon !== "SEM-PREMIO") {
         couponEl.textContent = coupon;
         couponEl.classList.remove("hidden");
       } else {
         couponEl.classList.add("hidden");
       }
 
-      if (showWa) {
+      if (showWa && coupon !== "SEM-PREMIO") {
         const msg = encodeURIComponent(
-          `Olá Diamante Motoboy! Quero resgatar meu prêmio da raspadinha. Token: ${token} | Cupom: ${coupon || ""}`
+          `Olá Diamante Motoboy! Quero resgatar meu prêmio da raspadinha: ${title}. Token: ${token} | Cupom: ${coupon || ""}`
         );
         waBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
         waBtn.classList.remove("hidden");
@@ -139,7 +139,7 @@
       }
     }
 
-    function setupScratch(payload) {
+    function setupScratch(item) {
       const rect = canvas.parentElement.getBoundingClientRect();
       canvas.width = Math.max(1, Math.floor(rect.width));
       canvas.height = Math.max(1, Math.floor(rect.height));
@@ -164,7 +164,7 @@
         const y = clientY - r.top;
         ctx.globalCompositeOperation = "destination-out";
         ctx.beginPath();
-        ctx.arc(x, y, 24, 0, Math.PI * 2);
+        ctx.arc(x, y, 26, 0, Math.PI * 2);
         ctx.fill();
 
         const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
@@ -173,55 +173,25 @@
           if (img[i] === 0) transparent++;
         }
         const total = img.length / 16;
-        if (transparent / total >= 0.45) {
+        if (transparent / total >= 0.40) {
           revealed = true;
           canvas.classList.add("hidden");
-          consumirNoSupabase(payload);
+          const ganhou = item.coupon_code && item.coupon_code !== "SEM-PREMIO";
+          renderState({
+            emoji: item.prize_emoji || "💎",
+            title: item.prize_title || "Resultado revelado",
+            desc: item.prize_desc || "",
+            coupon: item.coupon_code || "",
+            showWa: ganhou,
+            hint: "Este link já expirou e não pode ser usado novamente.",
+            allowScratch: false
+          });
         }
       }
 
       canvas.addEventListener("pointerdown", (e) => { drawing = true; scratchAt(e.clientX, e.clientY); });
       canvas.addEventListener("pointermove", (e) => { if (drawing) scratchAt(e.clientX, e.clientY); });
       window.addEventListener("pointerup", () => { drawing = false; });
-    }
-
-    async function consumirNoSupabase(fallbackPayload) {
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/consumir_token_diamante`, {
-          method: "POST",
-          cache: "no-store",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-          },
-          body: JSON.stringify({ p_token: token })
-        });
-        const rows = await res.json().catch(() => []);
-        const row = Array.isArray(rows) ? rows[0] : null;
-        if (row && row.ok) {
-          renderState({
-            emoji: row.prize_emoji || "💎",
-            title: row.prize_title || "Prêmio liberado!",
-            desc: row.prize_desc || "",
-            coupon: row.coupon_code || "",
-            showWa: true,
-            hint: "Cupom registrado como utilizado.",
-            allowScratch: false
-          });
-          return;
-        }
-      } catch (_) {}
-
-      renderState({
-        emoji: fallbackPayload.prize_emoji || "💎",
-        title: fallbackPayload.prize_title || "Prêmio liberado!",
-        desc: fallbackPayload.prize_desc || "",
-        coupon: fallbackPayload.coupon_code || "",
-        showWa: true,
-        hint: "Mostre este cupom no WhatsApp.",
-        allowScratch: false
-      });
     }
 
     async function init() {
@@ -237,35 +207,38 @@
       }
 
       try {
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/diamante_tokens?token=eq.${encodeURIComponent(token)}&select=*`,
-          {
-            cache: "no-store",
-            headers: {
-              apikey: SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-            }
-          }
-        );
-        const rows = await res.json().catch(() => []);
-        if (!res.ok || !Array.isArray(rows) || rows.length === 0) {
+        // Consome e expira o token na hora que o link abre
+        const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/consumir_token_diamante`, {
+          method: "POST",
+          cache: "no-store",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({ p_token: token })
+        });
+
+        const rows = await rpcRes.json().catch(() => []);
+        const row = Array.isArray(rows) ? rows[0] : null;
+
+        if (!rpcRes.ok || !row) {
           renderState({
-            emoji: "🔒",
-            title: "Link inválido",
-            desc: "Esse código não existe ou já expirou.",
-            hint: res.ok ? "Token não encontrado." : `Erro HTTP ${res.status}`,
+            emoji: "⚠️",
+            title: "Erro ao validar",
+            desc: "Não foi possível confirmar o link no servidor.",
+            hint: `HTTP ${rpcRes.status}`,
             allowScratch: false
           });
           return;
         }
 
-        const item = rows[0];
-        if (item.status !== "disponivel") {
+        if (!row.ok) {
           renderState({
-            emoji: "🎟️",
-            title: "Link já utilizado",
-            desc: "Este cupom já foi raspado ou resgatado anteriormente.",
-            coupon: item.coupon_code || "",
+            emoji: row.prize_emoji || "🎟️",
+            title: row.prize_title || "Link já utilizado",
+            desc: row.prize_desc || "Este cupom já foi aberto anteriormente.",
+            coupon: "",
             showWa: false,
             hint: "Peça um novo link para o Diamante Motoboy.",
             allowScratch: false
@@ -274,14 +247,14 @@
         }
 
         renderState({
-          emoji: item.prize_emoji || "💎",
-          title: item.prize_title || "Corrida grátis",
-          desc: item.prize_desc || "Raspe para revelar seu cupom.",
-          coupon: item.coupon_code || "",
+          emoji: row.prize_emoji || "💎",
+          title: row.prize_title || "Raspadinha",
+          desc: row.prize_desc || "Raspe para revelar seu resultado.",
+          coupon: row.coupon_code || "",
           showWa: false,
           hint: "Passe o dedo para raspar.",
           allowScratch: true,
-          payload: item
+          payload: row
         });
       } catch (err) {
         renderState({
