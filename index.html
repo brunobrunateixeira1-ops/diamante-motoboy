@@ -207,37 +207,36 @@
       }
 
       try {
-        // Consome e expira o token na hora que o link abre
-        const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/consumir_token_diamante`, {
-          method: "POST",
-          cache: "no-store",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-          },
-          body: JSON.stringify({ p_token: token })
-        });
+        // 1. Consulta direto na tabela diamante_tokens
+        const getRes = await fetch(
+          `${SUPABASE_URL}/rest/v1/diamante_tokens?token=eq.${encodeURIComponent(token)}&select=*&t=${Date.now()}`,
+          {
+            cache: "no-store",
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+            }
+          }
+        );
 
-        const rows = await rpcRes.json().catch(() => []);
-        const row = Array.isArray(rows) ? rows[0] : null;
-
-        if (!rpcRes.ok || !row) {
+        const rows = await getRes.json().catch(() => []);
+        if (!getRes.ok || !Array.isArray(rows) || rows.length === 0) {
           renderState({
-            emoji: "⚠️",
-            title: "Erro ao validar",
-            desc: "Não foi possível confirmar o link no servidor.",
-            hint: `HTTP ${rpcRes.status}`,
+            emoji: "🔒",
+            title: "Link inválido",
+            desc: "Esse código não existe ou já expirou.",
+            hint: getRes.ok ? "Token não encontrado." : `HTTP ${getRes.status}`,
             allowScratch: false
           });
           return;
         }
 
-        if (!row.ok) {
+        const item = rows[0];
+        if (item.status !== "disponivel") {
           renderState({
-            emoji: row.prize_emoji || "🎟️",
-            title: row.prize_title || "Link já utilizado",
-            desc: row.prize_desc || "Este cupom já foi aberto anteriormente.",
+            emoji: "🎟️",
+            title: "Link já utilizado",
+            desc: "Este cupom já foi aberto anteriormente.",
             coupon: "",
             showWa: false,
             hint: "Peça um novo link para o Diamante Motoboy.",
@@ -246,15 +245,31 @@
           return;
         }
 
+        // 2. Trava direto na tabela (sem depender de RPC) assim que o link abre
+        await fetch(
+          `${SUPABASE_URL}/rest/v1/diamante_tokens?token=eq.${encodeURIComponent(token)}`,
+          {
+            method: "PATCH",
+            cache: "no-store",
+            headers: {
+              "Content-Type": "application/json",
+              Prefer: "return=minimal",
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+            },
+            body: JSON.stringify({ status: "usado", revealed: true })
+          }
+        );
+
         renderState({
-          emoji: row.prize_emoji || "💎",
-          title: row.prize_title || "Raspadinha",
-          desc: row.prize_desc || "Raspe para revelar seu resultado.",
-          coupon: row.coupon_code || "",
+          emoji: item.prize_emoji || "💎",
+          title: item.prize_title || "Raspadinha",
+          desc: item.prize_desc || "Raspe para revelar seu resultado.",
+          coupon: item.coupon_code || "",
           showWa: false,
           hint: "Passe o dedo para raspar.",
           allowScratch: true,
-          payload: row
+          payload: item
         });
       } catch (err) {
         renderState({
